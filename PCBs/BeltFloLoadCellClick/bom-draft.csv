@@ -8,9 +8,9 @@ C1 C2 C5,3,100nF X7R 16V,0603,Prototype
 C3 C4,2,1uF X7R 16V,0805,Prototype
 C6,1,10uF X7R 16V,0805 or 1206,Check DC bias
 FB1,1,Low-DCR ferrite rated >=200mA,0603 or 0805,Part and filter stability TBD
-JP1 JP2,2,Mutually exclusive normally open links,Solder jumper,Prototype
-JLC,1,4 position screw terminal,Pitch TBD,Verify clearance
-JHOST,2,1x8 male 2.54mm headers,Through hole,Verify host footprint
-JEXT,1,2 pin external supply connection,TBD,Optional
-Protection,1,Current limit fuse and input protection,TBD,Design gate
+JP1,1,3-pin source selector no shunt initially,2.54mm through hole,Prototype
+J4,1,4 position screw terminal,5.08mm pitch nominal,Verify actual part and footprint
+J1 J2,2,1x8 male 2.54mm headers,Through hole,22.86mm row spacing verified
+J3,1,2 pin external supply connection,2.54mm nominal,DNP
+F1,1,100mA PTC candidate,1206,Verify hold current temperature and voltage drop; protection gate
 TP,8,Test pads,SMD,Prototype

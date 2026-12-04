@@ -1,0 +1,16 @@
+Ref,Quantity,Value or candidate,Package,Status
+U1,1,NAU7802SGI,SOIC-16 150mil,Verify MPN footprint
+Q1 Q2,2,BSS138,SOT-23,Verify manufacturer pinout
+R1 R2,2,47 ohm 1% matched,0603,Prototype
+R3 R4,2,4.7k,0603,Prototype
+R5 R6,2,4.7k,0603,DNP initially
+C1 C2 C5,3,100nF X7R 16V,0603,Prototype
+C3 C4,2,1uF X7R 16V,0805,Prototype
+C6,1,10uF X7R 16V,0805 or 1206,Check DC bias
+FB1,1,Low-DCR ferrite rated >=200mA,0603 or 0805,Part and filter stability TBD
+JP1 JP2,2,Mutually exclusive normally open links,Solder jumper,Prototype
+JLC,1,4 position screw terminal,Pitch TBD,Verify clearance
+JHOST,2,1x8 male 2.54mm headers,Through hole,Verify host footprint
+JEXT,1,2 pin external supply connection,TBD,Optional
+Protection,1,Current limit fuse and input protection,TBD,Design gate
+TP,8,Test pads,SMD,Prototype

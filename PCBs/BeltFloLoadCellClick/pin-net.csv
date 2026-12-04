@@ -1,0 +1,63 @@
+Reference,Pin,Function,Net,Notes
+JHOST,P7,3V3,HOST_3V3,Translator gates and optional host pullups
+JHOST,P8,GND,GND,
+JHOST,P9,GND,GND,
+JHOST,P10,5V,HOST_5V,Source candidate only
+JHOST,P11,SDA,HOST_SDA,
+JHOST,P12,SCL,HOST_SCL,
+JP1,1,Host source,HOST_5V,Normally open exclusive with JP2
+JP1,2,Selected supply,RAW_5V,
+JP2,1,External source,EXT_5V,Normally open exclusive with JP1
+JP2,2,Selected supply,RAW_5V,
+FB1,1,Protected supply,PROTECTED_5V,Protection circuit TBD
+FB1,2,Filtered supply,EXC_5V,
+U1,1,REFP,EXC_5V,Kelvin at terminal
+U1,2,VIN1N,ADC_N,
+U1,3,VIN1P,ADC_P,
+U1,4,VIN2N,NC_CH2N,Optional cap DNP
+U1,5,VIN2P,NC_CH2P,Optional cap DNP
+U1,6,VBG,VBG,
+U1,7,REFN,GND,Kelvin at terminal
+U1,8,AVSS,GND,
+U1,9,DVSS,GND,
+U1,10,XIN,NC,Verify final unused pin treatment
+U1,11,XOUT,NC,
+U1,12,DRDY,TP_DRDY,5V only
+U1,13,SCLK,ADC_SCL,
+U1,14,SDIO,ADC_SDA,
+U1,15,DVDD,EXC_5V,
+U1,16,AVDD,EXC_5V,External only
+JLC,1,EX+,EXC_5V,
+JLC,2,EX-,GND,
+JLC,3,SIG+,SIG_P,
+JLC,4,SIG-,SIG_N,
+R1,1,Filter,SIG_P,
+R1,2,Filter,ADC_P,
+R2,1,Filter,SIG_N,
+R2,2,Filter,ADC_N,
+C1,1,Differential,ADC_P,
+C1,2,Differential,ADC_N,
+C2,1,VBG,VBG,
+C2,2,VBG,GND,
+Q1,G,Gate,HOST_3V3,
+Q1,S,Source,HOST_SDA,
+Q1,D,Drain,ADC_SDA,
+Q2,G,Gate,HOST_3V3,
+Q2,S,Source,HOST_SCL,
+Q2,D,Drain,ADC_SCL,
+R3,1,Pullup,EXC_5V,
+R3,2,Pullup,ADC_SDA,
+R4,1,Pullup,EXC_5V,
+R4,2,Pullup,ADC_SCL,
+R5,1,Optional pullup,HOST_3V3,DNP pending host measurement
+R5,2,Optional pullup,HOST_SDA,
+R6,1,Optional pullup,HOST_3V3,DNP pending host measurement
+R6,2,Optional pullup,HOST_SCL,
+C3,1,Supply bypass,EXC_5V,
+C3,2,Supply bypass,GND,
+C4,1,Supply bypass,EXC_5V,
+C4,2,Supply bypass,GND,
+C5,1,Reference bypass,EXC_5V,
+C5,2,Reference bypass,GND,
+C6,1,Bulk,EXC_5V,
+C6,2,Bulk,GND,

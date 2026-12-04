@@ -13,13 +13,79 @@ void ResetScaleFilter()
     HaveIntegrationWeight = false;
 }
 
+// Rev A external AVDD only. Do not use begin(Wire, true) or setLDO()
+// on this board. PU_CTRL bit 7 must remain zero on every write.
+// This development branch is NOT for the original internally powered Click.
+static bool RevAWriteReg(uint8_t reg, uint8_t value)
+{
+    if (reg == 0x00 && (value & 0x80)) return false;
+    Wire.beginTransmission(0x2A);
+    Wire.write(reg);
+    Wire.write(value);
+    return Wire.endTransmission() == 0;
+}
+
+static bool RevAReadReg(uint8_t reg, uint8_t &value)
+{
+    Wire.beginTransmission(0x2A);
+    Wire.write(reg);
+    if (Wire.endTransmission(false) != 0) return false;
+    if (Wire.requestFrom((uint8_t)0x2A, (uint8_t)1) != 1) return false;
+    int b = Wire.read();
+    if (b < 0) return false;
+    value = (uint8_t)b;
+    return true;
+}
+
+static bool RevAWaitBits(uint8_t reg, uint8_t mask, uint8_t expected, uint32_t timeoutMs)
+{
+    uint32_t start = millis();
+    do {
+        uint8_t value;
+        if (!RevAReadReg(reg, value)) return false;
+        if ((value & mask) == expected) return true;
+        delay(1);
+    } while (millis() - start < timeoutMs);
+    return false;
+}
+
+static bool StartExternalScale()
+{
+    // Attach the SparkFun object to Wire without enabling its LDO.
+    if (!BeltScale.begin(Wire, false)) return false;
+    // Nuvoton rev 2.7 section 8.1: reset, digital power, wait ready,
+    // program registers, enter standby, resume analog and digital power.
+    if (!RevAWriteReg(0x00, 0x01)) return false;
+    delay(1);
+    if (!RevAWriteReg(0x00, 0x02)) return false;
+    if (!RevAWaitBits(0x00, 0x08, 0x08, 100)) return false;
+    if (!RevAWriteReg(0x01, 0x06)) return false; // gain 64; LDO disabled
+    if (!RevAWriteReg(0x02, 0x30)) return false; // channel 1, 80 SPS
+    if (!RevAWriteReg(0x15, 0x30)) return false; // datasheet startup
+    // No channel-2 PGA capacitor in this first prototype; leave CAP_EN off.
+    if (!RevAWriteReg(0x00, 0x00)) return false;
+    delay(1);
+    if (!RevAWriteReg(0x00, 0x06)) return false;
+    if (!RevAWaitBits(0x00, 0x08, 0x08, 100)) return false;
+    delay(200);
+    // Flush the initial conversions, then internal offset calibration.
+    for (uint8_t i = 0; i < 4; ++i) {
+        if (!RevAWaitBits(0x00, 0x20, 0x20, 150)) return false;
+        (void)BeltScale.getReading();
+    }
+    if (!RevAWriteReg(0x02, 0x34)) return false;
+    if (!RevAWaitBits(0x02, 0x04, 0x00, 1500)) return false;
+    uint8_t pu, ctrl1, ctrl2;
+    return RevAReadReg(0x00, pu) && (pu & 0x86) == 0x06
+        && RevAReadReg(0x01, ctrl1) && (ctrl1 & 0x07) == 0x06
+        && RevAReadReg(0x02, ctrl2) && (ctrl2 & 0xFC) == 0x30;
+}
+
 bool StartScaleHardware(bool announce)
 {
     if (announce) Serial.print("Starting NAU7802 scale ... ");
 
-    // SparkFun begin() performs reset, power-up, 3.3 V LDO, gain 128,
-    // 80 samples/s and AFE calibration. That is exactly what BeltFlo needs.
-    bool ok = BeltScale.begin(Wire, true);
+    bool ok = StartExternalScale();
     ScaleFound = ok;
     ScaleOK = false;
     LastScaleReconnectMs = millis();
@@ -28,11 +94,11 @@ bool StartScaleHardware(bool announce)
     {
         ResetScaleFilter();
         LastScaleReadMs = 0;
-        if (announce) Serial.println("OK (80 SPS, gain 128).");
+        if (announce) Serial.println("OK (external AVDD, 80 SPS, gain 64).");
     }
     else
     {
-        if (announce) Serial.println("not found at I2C 0x2A.");
+        if (announce) Serial.println("external AVDD initialization failed at I2C 0x2A.");
     }
     return ok;
 }

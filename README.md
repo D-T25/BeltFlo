@@ -1,5 +1,7 @@
 # BeltFlo
 
+> **Rev A external excitation hardware development branch — DO NOT FLASH OR FABRICATE.** The firmware here is experimental and is incompatible with the original internally powered Load Cell 2 Click. See [Rev A design, draft pin connections, BOM and bench gates](PCBs/BeltFloLoadCellClick/README.md). Use `beltflo-esp32-conversion` for the existing hardware workflow. The original branches remain unchanged.
+
 > **Work in progress — not ready for field use.** The PC app now includes the conveyor/profile/calibration/load workflows and builds in CI, and the first ESP32 conveyor firmware compiles. Physical YF1/NAU7802 validation is still required before field use. See [Status](#status).
 
 BeltFlo is a yield monitor for root-crop harvesters — potatoes, sugar beets, carrots, onions — that works alongside [AgOpenGPS](https://github.com/AgOpenGPS-Official/AgOpenGPS). It weighs crop on a conveyor and maps yield across the field. Direct-to-truck scales can also weigh each truck; a scale before a holding tank keeps truck tickets separately and compares their total with the measured job.
